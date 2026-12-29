@@ -1,31 +1,35 @@
 # LedgerFlow
 
-A multi-tenant recurring billing sandbox built with **Bun, Hono, TypeScript, PostgreSQL, React and Vite**. Issue invoices, simulate payment attempts, inspect the audit trail and recover a failed job from the dashboard. All amounts are fictional BRL. There is no payment gateway, card collection or money movement.
+**Português (Brasil)** | [English](README.en.md)
 
-**Resumo em português** · Projeto de portfólio para estudar back-end SaaS. A aplicação separa organizações, impede a emissão duplicada, valida webhooks assinados e mantém uma fila de cobranças no PostgreSQL. A interface está em português. Use apenas dados fictícios.
+[![LedgerFlow CI](https://github.com/1kauan/ledgerflow/actions/workflows/ci.yml/badge.svg)](https://github.com/1kauan/ledgerflow/actions/workflows/ci.yml)
 
-[Guia de estudo e entrevista](docs/ESTUDO.md) · [HTTP API](docs/API.md) · [Deployment plan](docs/DEPLOY.md) · [Validation notes](docs/VALIDATION.md)
+Sistema de faturamento recorrente multi-tenant, desenvolvido com **Bun, Hono, TypeScript, PostgreSQL, React e Vite**. O projeto simula a emissão de faturas, pagamentos, renovação de assinaturas, webhooks e recuperação de tarefas com falha. Cada organização possui dados isolados.
 
-![LedgerFlow overview with payment history and invoices from the running demo](docs/overview.jpg)
+Projeto educacional de portfólio para estudar back-end de aplicações SaaS. Todos os valores são fictícios, em reais (BRL). Não há gateway de pagamentos, coleta de cartões nem movimentação de dinheiro. A interface está em português.
+
+[Guia de estudo e entrevista](docs/ESTUDO.md) · [API HTTP](docs/API.md) · [Plano de deploy](docs/DEPLOY.md) · [Validação](docs/VALIDATION.md)
+
+![Painel LedgerFlow com histórico de pagamentos e faturas da demonstração](docs/overview.jpg)
 
 <details>
-<summary>Subscription controls and mobile layout</summary>
+<summary>Controle de assinaturas e interface mobile</summary>
 
-![Subscription list with billing and lifecycle actions](docs/subscriptions.jpg)
+![Lista de assinaturas com ações de faturamento e controle de status](docs/subscriptions.jpg)
 
-<img src="docs/mobile.jpg" alt="Mobile dashboard with invoices displayed as cards" width="330">
+<img src="docs/mobile.jpg" alt="Painel mobile com faturas exibidas como cartões" width="330">
 </details>
 
-## Run with Docker Compose
+## Executar com Docker Compose
 
-From the repository root, use Docker with Compose v2 and a free local port on 3000 and 55432. The first build needs access to Docker Hub and npm.
+Na raiz do repositório, utilize Docker com Compose v2 e as portas locais 3000 e 55432 livres. A primeira compilação necessita de acesso ao Docker Hub e ao npm.
 
 ```sh
 cp .env.example .env
 docker compose up --build --wait
 ```
 
-In PowerShell use `Copy-Item .env.example .env` for the first line. Open the [dashboard](http://127.0.0.1:3000), [Swagger UI](http://127.0.0.1:3000/docs) or [OpenAPI JSON](http://127.0.0.1:3000/openapi.json). The server migrates on startup and loads fixtures when `DEMO_SEED=true`. Repeating the seed preserves the existing demo.
+No PowerShell, utilize `Copy-Item .env.example .env` no lugar da primeira linha. Abra o [painel](http://127.0.0.1:3000), o [Swagger UI](http://127.0.0.1:3000/docs) ou o [OpenAPI em JSON](http://127.0.0.1:3000/openapi.json). O servidor executa as migrações ao iniciar e carrega dados de demonstração quando `DEMO_SEED=true`. Executar novamente o seed preserva os dados existentes.
 
 ```sh
 docker compose logs -f app
@@ -33,41 +37,43 @@ docker compose --profile test run --rm --build checks
 docker compose down
 ```
 
-The database lives in a named volume and survives shutdown. Compose sets the internal DB address and container port. The host-facing ports are bound to loopback. The sample password and signing key are intentionally public local fixtures.
+O banco é armazenado em um volume nomeado e permanece após o encerramento. O Compose configura o endereço interno do banco e a porta do contêiner. As portas expostas no host ficam vinculadas a loopback. A senha e a chave de assinatura de exemplo são valores públicos, utilizados apenas para demonstração local.
 
-## Windows without Docker
+## Windows sem Docker
 
-With Bun 1.5.0 and PostgreSQL 17 tools on PATH, use PowerShell from this folder as an ordinary user.
+Com Bun 1.5.0 e as ferramentas do PostgreSQL 17 no PATH, execute no PowerShell a partir desta pasta, sem necessidade de administrador.
 
 ```powershell
 .\scripts\demo.ps1 -Check
 .\scripts\demo.ps1
 ```
 
-If the executables are outside PATH, pass `-BunExe` with the path to `bun.exe` and `-PgBin` with the directory containing `postgres.exe`, `pg_ctl.exe` and `initdb.exe`. Keep the PostgreSQL distribution's sibling `lib` and `share` directories. This script uses a separate local cluster under `.local/pg` on loopback port 55433. It sets session-only demo environment variables, installs packages when missing and builds the client. It starts no Windows service. The first database initialization can take a minute. Open [the Windows demo](http://127.0.0.1:3010) or [its Swagger page](http://127.0.0.1:3010/docs). Stop with Ctrl+C in that terminal. Avoid running two instances. The script uses public demo values and is for a trusted local computer only.
+Se os executáveis estiverem fora do PATH, informe `-BunExe` com o caminho para `bun.exe` e `-PgBin` com a pasta que contém `postgres.exe`, `pg_ctl.exe` e `initdb.exe`. Mantenha as pastas `lib` e `share` da distribuição PostgreSQL. O script cria um cluster local separado em `.local/pg`, na porta 55433, vinculada a loopback. Configura variáveis de demonstração somente para a sessão, instala dependências quando necessário e compila o cliente. Não inicia serviços do Windows. A primeira inicialização do banco pode levar um minuto.
 
-If the shell terminates unexpectedly and that cluster is still running, use the matching `pg_ctl.exe -D .local/pg -m fast -w stop` from the project root. The Windows script overrides the normal port and webhook key while running. Use the standard configuration for the separate webhook CLI example.
+Abra a [demonstração no Windows](http://127.0.0.1:3010) ou seu [Swagger](http://127.0.0.1:3010/docs). Para encerrar, pressione Ctrl+C no terminal. Evite executar duas instâncias ao mesmo tempo. O script usa valores públicos de demonstração e deve ser utilizado apenas em um computador local confiável.
 
-## Try the product
+Se o terminal for encerrado de forma inesperada e o cluster permanecer ativo, use a versão correspondente de `pg_ctl.exe -D .local/pg -m fast -w stop` na raiz do projeto. Durante a execução, o script altera a porta e a chave do webhook. Para reproduzir o exemplo separado do webhook por linha de comando, utilize a configuração padrão.
 
-All three accounts use `ledger-demo`. The UI preselects a demo login.
+## Experimente o sistema
 
-| Email | Organization | Access |
+As três contas usam a senha `ledger-demo`. A interface já sugere um login de demonstração.
+
+| E-mail | Organização | Acesso |
 | --- | --- | --- |
-| admin@nebula.test | Nébula Labs | Write, populated fixtures |
-| viewer@nebula.test | Nébula Labs | Read-only |
-| admin@orbita.test | Órbita Dev | Write, starts empty |
+| admin@nebula.test | Nébula Labs | Escrita, com dados de exemplo |
+| viewer@nebula.test | Nébula Labs | Somente leitura |
+| admin@orbita.test | Orbita Dev | Escrita, começa sem dados |
 
-1. Explore the populated dashboard, change the chart range, and inspect **Eventos**.
-2. Sign out, choose Órbita Dev and add a fictional customer and a monthly plan for `149,90`. Use `example.test` addresses.
-3. Create a subscription, then choose **Faturar**. Repeat the action to see duplicate prevention.
-4. In **Faturas**, simulate a declined payment. The invoice stays open. Simulate **Fila · Simular indisponibilidade** on the same invoice.
-5. Watch **Fila de tarefas** auto-refresh. After three failures, choose **Reprocessar**. This clears the simulated outage and queues a new attempt. Check **Pagamentos** and **Visão geral** for one decline, one approval and R$ 149,90 collected.
-6. Pause, resume and cancel the subscription. Compare the resulting MRR with cash collected.
+1. Explore o painel com dados de exemplo, altere o período do gráfico e consulte **Eventos**.
+2. Saia, selecione Orbita Dev e cadastre um cliente fictício e um plano mensal de R$ 149,90. Use endereços com domínio `example.test`.
+3. Crie uma assinatura e selecione **Faturar**. Repita a ação para conferir a prevenção de duplicidade.
+4. Em **Faturas**, simule um pagamento recusado. A fatura permanece em aberto. Selecione **Fila → Simular indisponibilidade** na mesma fatura.
+5. Observe a atualização automática da **Fila de tarefas**. Após três falhas, selecione **Reprocessar**. Isso remove a indisponibilidade simulada e enfileira uma nova tentativa. Confira **Pagamentos** e **Visão geral**: uma recusa, uma aprovação e R$ 149,90 recebidos.
+6. Pause, reative e cancele a assinatura. Compare a receita recorrente mensal (MRR) com o valor efetivamente recebido.
 
-## Local development
+## Desenvolvimento local
 
-Use [Bun 1.5.0](https://bun.com/docs/installation) and PostgreSQL 17. The locked frontend build targets Windows x64, macOS x64/arm64 and glibc Linux x64/arm64. The default DB URL assumes the Compose database. Alternatively, supply an existing empty PostgreSQL database in `.env` with permission to create objects and test schemas.
+Utilize [Bun 1.5.0](https://bun.com/docs/installation) e PostgreSQL 17. O build do front-end com dependências travadas atende Windows x64, macOS x64/arm64 e Linux glibc x64/arm64. A URL padrão do banco pressupõe o banco do Compose. Se preferir, configure em `.env` um banco PostgreSQL vazio, com permissão para criar objetos e schemas de teste.
 
 ```sh
 cp .env.example .env
@@ -79,80 +85,79 @@ bun run verify
 bun run start
 ```
 
-Skip the Docker line with your own PostgreSQL. For hot reload, run `bun run dev` and `bun run web` in separate terminals instead of `bun run start`. Use the Vite URL printed in the terminal. The development proxy expects the API on port 3000. The production server serves `dist/` and the API on one origin.
+Se utilizar um PostgreSQL próprio, pule a linha do Docker. Para recarregamento automático, execute `bun run dev` e `bun run web` em terminais separados, no lugar de `bun run start`. Abra a URL do Vite exibida no terminal. O proxy de desenvolvimento espera a API na porta 3000. Em produção, o servidor entrega `dist/` e a API na mesma origem.
 
-| Command | Purpose |
+| Comando | Finalidade |
 | --- | --- |
-| `bun run unit` | Domain tests, no database needed |
-| `bun run integration` | Isolated PostgreSQL schema, HTTP and concurrency tests |
-| `bun run lint` / `bun run typecheck` | Bun linter with zero warnings allowed and strict TypeScript checker |
-| `bun run build` | Vite production client |
-| `bun run verify` | Lint, typecheck, all tests and build |
+| `bun run unit` | Testes de domínio, sem banco de dados |
+| `bun run integration` | Testes HTTP e de concorrência em schema PostgreSQL isolado |
+| `bun run lint` / `bun run typecheck` | Linter do Bun sem avisos e verificação estrita de TypeScript |
+| `bun run build` | Build de produção do cliente com Vite |
+| `bun run verify` | Lint, typecheck, todos os testes e build |
 
-Integration tests create a random `lf_test_*` schema and drop that schema on teardown. Use a disposable database. The CI workflow also builds and probes the Compose stack.
+Os testes de integração criam um schema aleatório `lf_test_*` e o removem ao finalizar. Utilize um banco descartável. O fluxo de integração contínua (CI) também compila e verifica a aplicação pelo Docker Compose.
 
-## Architecture
+## Arquitetura
 
 ```mermaid
 flowchart TD
-    UI[React dashboard] --> HTTP[Hono routes]
-    Hook[Signed simulator] --> HTTP
-    HTTP --> Guard[Session or HMAC and Zod]
-    Guard --> Billing[Billing services]
-    Guard --> Read[Reporting queries]
-    Worker[Scheduled loop] --> Renewal[Calendar renewal]
-    Worker --> Queue[Claim due job]
+    UI[Painel React] --> HTTP[Rotas Hono]
+    Hook[Simulador assinado] --> HTTP
+    HTTP --> Guard[Sessão ou HMAC e Zod]
+    Guard --> Billing[Serviços de faturamento]
+    Guard --> Read[Consultas e relatórios]
+    Worker[Worker periódico] --> Renewal[Renovação de calendário]
+    Worker --> Queue[Seleção de tarefa]
     Queue --> Billing
     Renewal --> Billing
-    Billing --> Tx[Transaction and audit]
+    Billing --> Tx[Transação e auditoria]
     Tx --> PG[(PostgreSQL)]
     Read --> PG
     Queue --> PG
 ```
 
-One deployable process owns HTTP and a non-overlapping worker loop. This keeps local payment effects and their audit entries in the same transaction. A separate queue service would add a second failure boundary. Postgres.js exposes parameterized SQL and explicit row locking. Vite bundles a client-only React application. No external chart service or runtime CDN is required.
+Um único processo executa a API HTTP e o worker, cujos ciclos não se sobrepõem. Assim, os efeitos dos pagamentos simulados e seus registros de auditoria ficam na mesma transação. Um serviço de filas separado adicionaria outro ponto de falha. Postgres.js oferece SQL parametrizado e bloqueio explícito de linhas. Vite compila a aplicação React executada no cliente. Não é necessário utilizar serviços externos de gráficos nem CDN em tempo de execução.
 
-| Area | Entry points |
+| Área | Arquivos principais |
 | --- | --- |
-| HTTP, session checks, errors, API schema | `server/app.ts`, `server/openapi.ts` |
-| Validation, state machine, signatures | `server/domain.ts` |
-| Invoice lifecycle, settlements, renewals | `server/billing.ts` |
-| Job claiming and recovery | `server/jobs.ts`, `server/main.ts` |
-| Migration runner, fixtures and reports | `server/db.ts`, `server/setup.ts`, `server/queries.ts` |
-| Database invariants | `migrations/001_ledger.sql` |
-| Dashboard and operations | `web/main.tsx`, `web/Overview.tsx`, `web/Table.tsx`, `web/Form.tsx` |
+| HTTP, sessões, erros e schema da API | `server/app.ts`, `server/openapi.ts` |
+| Validação, máquina de estados e assinaturas | `server/domain.ts` |
+| Ciclo das faturas, pagamentos e renovações | `server/billing.ts` |
+| Seleção e recuperação de tarefas | `server/jobs.ts`, `server/main.ts` |
+| Migrações, dados de exemplo e relatórios | `server/db.ts`, `server/setup.ts`, `server/queries.ts` |
+| Restrições de integridade do banco | `migrations/001_ledger.sql` |
+| Painel e operações | `web/main.tsx`, `web/Overview.tsx`, `web/Table.tsx`, `web/Form.tsx` |
 
-## Decisions and invariants
+## Decisões técnicas e regras de integridade
 
-- Tenant scope comes from a server-side session. Composite foreign keys prevent cross-organization associations. Admin checks run at the API boundary. The worker is a trusted cross-tenant component.
-- Subscription states are active, paused and canceled. Active can pause or cancel. Paused can resume or cancel. Cancellation is terminal. Pausing or canceling preserves issued debt and existing settlement jobs.
-- A plan is an immutable price in integer cents from 1 to 100,000,000. Each invoice copies that price. Periods start on the first of the UTC month or January 1. The initial period is billed manually. Subsequent active periods are issued automatically, even if the initial one was skipped. No proration or historical catch-up.
-- An invoice is unique by organization, subscription and period. Row locks coordinate lifecycle changes. A partial unique index permits at most one approved attempt per invoice. Declined and pending attempts remain as history. A later outcome is a new attempt with a new UUID.
-- A job locks one row with `FOR UPDATE SKIP LOCKED`. The simulator runs in a savepoint. Failure rolls back local effects while the outer transaction records the attempt. Backoff is 5 then 10 seconds plus polling latency. The third error is terminal until an admin replays. A paid invoice causes a skip. A crash before commit releases the lock and rolls back effects.
-- The worker scans up to 25 due renewals and 10 payment jobs per tick. Set `WORKER_MS=0` to disable it. Use at least 500 ms to enable it. Jobs have durable state, while timers live in the application process.
-- MRR sums active monthly prices plus annual prices divided by 12, rounding the total once in PostgreSQL. Outstanding count and balance are current snapshots. The chart sums approved invoice values by UTC payment date. The failure rate divides declines by approvals plus declines in the selected range. With no final responses the UI shows zero. The donut counts all attempts, including pending ones.
+- O isolamento de organizações vem da sessão mantida no servidor. Chaves estrangeiras compostas impedem associações entre organizações distintas. As permissões administrativas são verificadas na API. O worker é um componente confiável que opera entre organizações.
+- Os estados de uma assinatura são ativa, pausada e cancelada. Assinaturas ativas podem ser pausadas ou canceladas; pausadas podem ser reativadas ou canceladas. O cancelamento é definitivo. Pausar ou cancelar preserva dívidas já emitidas e tarefas de pagamento existentes.
+- O preço de um plano é imutável, armazenado em centavos inteiros entre 1 e 100.000.000. Cada fatura copia o preço. Os períodos começam no primeiro dia do mês em UTC ou em 1º de janeiro. O primeiro período é faturado manualmente. Períodos ativos seguintes são emitidos automaticamente, mesmo se o primeiro foi pulado. Não há cálculo proporcional nem cobrança retroativa.
+- Uma fatura é única por organização, assinatura e período. Bloqueios de linhas coordenam alterações de estado. Um índice único parcial permite no máximo uma tentativa aprovada por fatura. Tentativas recusadas e pendentes permanecem no histórico. Um novo resultado usa uma nova tentativa com novo UUID.
+- Cada tarefa bloqueia uma linha com `FOR UPDATE SKIP LOCKED`. O simulador utiliza um savepoint. Em caso de falha, os efeitos locais são revertidos enquanto a transação externa registra a tentativa. O intervalo de repetição é de 5 e depois 10 segundos, mais a latência de consulta do worker. O terceiro erro é definitivo até que um administrador reprocese a tarefa. Faturas já pagas são ignoradas. Uma falha antes do commit libera o bloqueio e reverte os efeitos.
+- O worker verifica até 25 renovações vencidas e 10 tarefas de pagamento a cada ciclo. Defina `WORKER_MS=0` para desativá-lo. Use pelo menos 500 ms para ativá-lo. O estado das tarefas é persistente, enquanto os temporizadores ficam no processo da aplicação.
+- O MRR soma os preços de assinaturas mensais ativas e os preços anuais divididos por 12, arredondando o total uma única vez no PostgreSQL. O número e o saldo de faturas em aberto refletem o momento atual. O gráfico soma valores de faturas aprovadas pela data de pagamento em UTC. A taxa de falhas divide recusas pela soma de aprovações e recusas no intervalo escolhido; sem resultados finais, mostra zero. O gráfico de rosca considera todas as tentativas, inclusive pendentes.
 
-## HTTP example
+## Exemplo de uso da API HTTP
 
-With the server running, use a POSIX shell or the local Swagger page. The two successful responses below are exact examples.
+Com o servidor em execução, utilize um shell POSIX ou o Swagger local. As respostas bem-sucedidas abaixo são exemplos exatos.
 
 ```sh
 curl -sS -c cookies.txt -H 'Content-Type: application/json' \
   -d '{"email":"admin@orbita.test","password":"ledger-demo"}' http://127.0.0.1:3000/api/login
 # {"ok":true}
 curl -sS -b cookies.txt 'http://127.0.0.1:3000/api/invoices?page=1&limit=10'
-# {"items":[],"page":1,"has_more":false}  (fresh Órbita Dev)
+# {"items":[],"page":1,"has_more":false}  (Orbita Dev sem dados)
 ```
 
-See [API examples](docs/API.md) for writes, error codes and a signed webhook. Discard the local cookie file after testing. Keep secrets out of Git.
+Consulte os [exemplos da API](docs/API.md) para operações de escrita, códigos de erro e um webhook assinado. Descarte o arquivo local de cookies após os testes. Não publique segredos no Git.
 
-## Security and scope
+## Segurança e limites do projeto
 
-Demo credentials are shared. Visitors using the same organization share its records. Use fictional data exclusively. Passwords are hashed with Argon2id, random session tokens are stored as digests and cookies expire after eight hours. The API accepts JSON writes, rejects cross-site browser writes and imposes a 16 KiB body limit. Logs contain method, status and duration, with no request bodies, cookies or query strings. The simple login throttle is process-wide. It is unsuitable for independent per-user production limits.
+As credenciais de demonstração são compartilhadas. Visitantes que utilizam a mesma organização compartilham seus registros. Use exclusivamente dados fictícios. As senhas são protegidas com Argon2id, tokens aleatórios de sessão são armazenados como hashes e cookies expiram após oito horas. A API aceita operações de escrita em JSON, rejeita escritas de outras origens pelo navegador e impõe um limite de 16 KiB no corpo da requisição. Os logs registram método, status e duração, sem corpos de requisição, cookies ou parâmetros de consulta. A limitação simples de login é global ao processo e não é apropriada para limites independentes por usuário em produção.
 
-The simulation uses a single trusted webhook signer and an application-managed event history. There is no legal invoice issuance, accounting ledger, real payment processing, immutable external audit store, email delivery or subscription credit calculation. A real provider would require a durable outbox, provider idempotency, reconciliation, stronger access controls and independent operational monitoring.
+A simulação utiliza um único assinante confiável de webhooks e um histórico de eventos gerenciado pela aplicação. Não há emissão fiscal de notas, contabilidade formal, processamento real de pagamentos, armazenamento externo e imutável de auditoria, envio de e-mails ou cálculo de créditos de assinaturas. Uma integração real exigiria um outbox persistente, idempotência no provedor, reconciliação, controles de acesso mais robustos e monitoramento operacional independente.
 
-## Development disclosure
+## Transparência sobre o desenvolvimento
 
-This educational portfolio project was generated and tested with substantial AI assistance, including architecture, implementation, tests and documentation. It is designed for hands-on review. Reproduce the tests, trace one transaction and make a change you understand before presenting it in an interview.
-
+Este projeto educacional de portfólio foi gerado e testado com assistência substancial de inteligência artificial, incluindo arquitetura, implementação, testes e documentação. Foi criado para estudo prático. Reproduza os testes, acompanhe uma transação e faça uma alteração que compreenda antes de apresentá-lo em uma entrevista.
