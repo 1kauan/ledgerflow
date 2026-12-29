@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: ledgerflow
+    runtime: docker
+    plan: free
+    autoDeployTrigger: "off"
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: SECURE_COOKIE
+        value: "true"
+      - key: WORKER_MS
+        value: "10000"
+      - key: DEMO_SEED
+        value: "true"

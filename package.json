@@ -1,0 +1,35 @@
+{
+  "name": "ledgerflow",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "start": "bun server/main.ts",
+    "dev": "bun --watch server/main.ts",
+    "web": "bun --bun node_modules/vite/bin/vite.js",
+    "build": "bun --bun node_modules/vite/bin/vite.js build",
+    "migrate": "bun server/setup.ts",
+    "seed": "bun server/setup.ts --seed",
+    "lint": "bun lint --no-script --max-warnings=0 server web tests scripts vite.config.ts",
+    "typecheck": "bun check",
+    "unit": "bun test tests/unit.test.ts",
+    "integration": "bun test tests/integration.test.ts",
+    "verify": "bun run lint && bun run typecheck && bun test && bun run build"
+  },
+  "dependencies": {
+    "hono": "5.0.6",
+    "postgres": "4.4.0",
+    "zod": "4.6.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide-react": "1.96.0",
+    "swagger-ui-dist": "5.36.0"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "vite": "8.4.6"
+  }
+}
